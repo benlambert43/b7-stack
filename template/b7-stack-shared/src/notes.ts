@@ -16,6 +16,7 @@ export type Note = z.infer<typeof noteSchema>;
 export const noteInputSchema = z.object({
   body: z
     .string()
+    .overwrite((value) => value.replace(/\r\n?/g, "\n"))
     .trim()
     .min(1, "Write something first.")
     .max(

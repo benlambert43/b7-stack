@@ -18,6 +18,81 @@ import { useActionState, useEffect, useRef, useState } from "react";
 const iconButtonClassName =
   "rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
 
+function NoteEditor({
+  note,
+  updateAction,
+  onClose,
+}: {
+  note: Note;
+  updateAction: UpdateNoteAction;
+  onClose: () => void;
+}) {
+  const editField = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const field = editField.current;
+    if (field) {
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    }
+  }, []);
+
+  const [editState, submitEdit, editPending] = useActionState(
+    async (previousState: NoteFormState, formData: FormData) => {
+      const result = await updateAction(note.id, previousState, formData);
+      if (!result.error) {
+        onClose();
+      }
+      return result;
+    },
+    { body: note.body, error: null },
+  );
+
+  return (
+    <li className="py-3">
+      <form action={submitEdit} className="flex items-start gap-2">
+        <label htmlFor={`note-${note.id}`} className="sr-only">
+          Edit note
+        </label>
+        <textarea
+          ref={editField}
+          id={`note-${note.id}`}
+          name="body"
+          rows={2}
+          required
+          maxLength={NOTE_BODY_MAX_LENGTH}
+          defaultValue={editState.error ? editState.body : note.body}
+          className="flex-1 resize-y rounded-lg border border-zinc-300
+            bg-transparent px-3 py-2 focus:border-zinc-500 focus:outline-none
+            dark:border-zinc-700"
+        />
+        <button
+          type="submit"
+          disabled={editPending}
+          aria-label="Save note"
+          className={iconButtonClassName}
+        >
+          <CheckIcon aria-hidden className="size-5" />
+        </button>
+        <button
+          type="button"
+          disabled={editPending}
+          aria-label="Cancel editing"
+          onClick={onClose}
+          className={iconButtonClassName}
+        >
+          <XMarkIcon aria-hidden className="size-5" />
+        </button>
+      </form>
+      {editState.error && (
+        <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+          {editState.error}
+        </p>
+      )}
+    </li>
+  );
+}
+
 export function NoteItem({
   note,
   updateAction,
@@ -28,82 +103,21 @@ export function NoteItem({
   deleteAction: DeleteNoteAction;
 }) {
   const [editing, setEditing] = useState(false);
-  const editField = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    const field = editField.current;
-    if (editing && field) {
-      field.focus();
-      field.setSelectionRange(field.value.length, field.value.length);
-    }
-  }, [editing]);
-
-  const [editState, submitEdit, editPending] = useActionState(
-    async (previousState: NoteFormState, formData: FormData) => {
-      const result = await updateAction(note.id, previousState, formData);
-      if (!result.error) {
-        setEditing(false);
-      }
-      return result;
-    },
-    { body: note.body, error: null },
-  );
 
   const [deleteState, submitDelete, deletePending] = useActionState(
     () => deleteAction(note.id),
     { error: null },
   );
 
-  const error = editing ? editState.error : deleteState.error;
-
   if (editing) {
     return (
-      <li className="py-3">
-        <form action={submitEdit} className="flex items-start gap-2">
-          <label htmlFor={`note-${note.id}`} className="sr-only">
-            Edit note
-          </label>
-          <textarea
-            ref={editField}
-            id={`note-${note.id}`}
-            name="body"
-            rows={2}
-            required
-            maxLength={NOTE_BODY_MAX_LENGTH}
-            defaultValue={editState.error ? editState.body : note.body}
-            className="flex-1 resize-y rounded-lg border border-zinc-300
-              bg-transparent px-3 py-2 focus:border-zinc-500 focus:outline-none
-              dark:border-zinc-700"
-          />
-          <button
-            type="submit"
-            disabled={editPending}
-            aria-label="Save note"
-            className={iconButtonClassName}
-          >
-            <CheckIcon aria-hidden className="size-5" />
-          </button>
-          <button
-            type="button"
-            disabled={editPending}
-            aria-label="Cancel editing"
-            onClick={() => {
-              setEditing(false);
-            }}
-            className={iconButtonClassName}
-          >
-            <XMarkIcon aria-hidden className="size-5" />
-          </button>
-        </form>
-        {error && (
-          <p
-            role="alert"
-            className="mt-1 text-sm text-red-600 dark:text-red-400"
-          >
-            {error}
-          </p>
-        )}
-      </li>
+      <NoteEditor
+        note={note}
+        updateAction={updateAction}
+        onClose={() => {
+          setEditing(false);
+        }}
+      />
     );
   }
 
@@ -135,9 +149,9 @@ export function NoteItem({
           </button>
         </form>
       </div>
-      {error && (
+      {deleteState.error && (
         <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
-          {error}
+          {deleteState.error}
         </p>
       )}
     </li>

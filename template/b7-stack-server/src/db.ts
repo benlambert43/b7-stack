@@ -10,6 +10,8 @@ const pool = new Pool({
   database: serverEnv.POSTGRES_DB,
   host: serverEnv.POSTGRES_HOST,
   port: serverEnv.POSTGRES_PORT,
+  connectionTimeoutMillis: 2000,
+  query_timeout: 2500,
 });
 
 pool.on("error", (error) => {
