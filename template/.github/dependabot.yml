@@ -23,10 +23,8 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@eslint/js"
         update-types: ["version-update:semver-major"]
-      # desktop:start
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # desktop:end
 
   - package-ecosystem: github-actions
     directory: /

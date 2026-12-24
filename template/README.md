@@ -2,8 +2,6 @@
 
 A new B7 Stack project.
 
-<!-- desktop:start -->
-
 | Workspace          | What it is                                                             |
 | ------------------ | ---------------------------------------------------------------------- |
 | `b7-stack-web`     | Next.js web app                                                        |
@@ -12,26 +10,16 @@ A new B7 Stack project.
 | `b7-stack-ui`      | React components and the Tailwind theme, imported as `@b7-stack/ui`    |
 | `b7-stack-desktop` | Electron desktop app, built from the same components as the web app    |
 
-<!-- desktop:end -->
-<!-- web-only:start
-
-| Workspace         | What it is                                              |
-| ----------------- | ------------------------------------------------------- |
-| `b7-stack-web`    | Next.js web app                                         |
-| `b7-stack-server` | Express API on Node.js, with Drizzle ORM and PostgreSQL |
-| `b7-stack-shared` | Zod schemas and types, imported as `@b7-stack/shared`   |
-
-web-only:end -->
-
 ## Getting started
 
 Requires Node.js 26 (see `.nvmrc`), Docker, and [ShellCheck](https://www.shellcheck.net/) (`brew install shellcheck`).
 
 ```sh
-npm install          # installs every workspace and the Husky pre-commit hook
-npm run db:start     # starts PostgreSQL, waits for it, and applies the migrations
-npm run dev          # web app on http://localhost:3000
-npm run dev:server   # API on http://localhost:4000, in a second terminal
+npm install           # installs every workspace and the Husky pre-commit hook
+npm run db:start      # starts PostgreSQL, waits for it, and applies the migrations
+npm run dev           # web app on http://localhost:3000
+npm run dev:server    # API on http://localhost:4000, in a second terminal
+npm run dev:desktop   # desktop app, in a third terminal
 ```
 
 ### Environment
@@ -66,7 +54,7 @@ Run everything from the repository root.
 | `npm run build:desktop` | Packages the desktop app for this machine into `b7-stack-desktop/out`                     |
 | `npm run make:desktop`  | Packages the desktop app and zips it into `b7-stack-desktop/out/make`, ready to hand out  |
 
-Nothing is compiled during development. Node.js runs the server's TypeScript directly, and shared code is imported straight from its sources. Between the API and the web app, only the web app has a build step.
+Development needs no build step. Node.js runs the server's TypeScript directly, and the two shared packages are imported straight from their sources. For production, the web and desktop apps are built, and the API runs as it is.
 
 ```sh
 npm run dev --workspace b7-stack-web -- --port 3001   # dev server on another port
@@ -96,17 +84,17 @@ npm run db:studio --workspace b7-stack-server -- --port 5000                    
 
 ### Checks
 
-| Command               | What it does                                                                                                                                               |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run preflight`   | Everything CI runs: format check, typecheck, lint, ShellCheck, the editor-settings check, tests, and the build. `preflight:no-build` skips the build       |
-| `npm run format`      | Formats the whole repository with Prettier; `format:check` only reports                                                                                    |
-| `npm run lint`        | Runs ESLint over the whole repository, including the React, accessibility, and Tailwind class rules and the deprecated-API check; `lint:fix` applies fixes |
-| `npm run lint:shell`  | Runs ShellCheck over the shell scripts and the pre-commit hook                                                                                             |
-| `npm run lint:editor` | Fails on `.vscode/settings.json` keys that the installed VS Code or its extensions mark as deprecated; skipped where VS Code is absent, as in CI           |
-| `npm run typecheck`   | Type-checks the root config files and scripts, then every workspace; the web one generates the Next.js route types first                                   |
+| Command               | What it does                                                                                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run preflight`   | Everything CI runs: format check, typecheck, lint, ShellCheck, the editor-settings check, tests, and the web and desktop builds. `preflight:no-build` skips the builds |
+| `npm run format`      | Formats the whole repository with Prettier; `format:check` only reports                                                                                                |
+| `npm run lint`        | Runs ESLint over the whole repository, including the React, accessibility, and Tailwind class rules and the deprecated-API check; `lint:fix` applies fixes             |
+| `npm run lint:shell`  | Runs ShellCheck over the shell scripts and the pre-commit hook                                                                                                         |
+| `npm run lint:editor` | Fails on `.vscode/settings.json` keys that the installed VS Code or its extensions mark as deprecated; skipped where VS Code is absent, as in CI                       |
+| `npm run typecheck`   | Type-checks the root config files and scripts, then every workspace; the web one generates the Next.js route types first                                               |
 
 ```sh
-npm run preflight:no-build                         # every check, without the build
+npm run preflight:no-build                         # every check, without the builds
 npm run lint -- b7-stack-web                       # one folder
 npm run lint:fix -- b7-stack-web/app/page.tsx      # one file
 npx prettier --write README.md                     # formats one file
@@ -117,12 +105,12 @@ The pre-commit hook runs lint-staged on the staged files: every workspace is typ
 
 ### Tests
 
-| Command                 | What it does                                                                                    |
-| ----------------------- | ----------------------------------------------------------------------------------------------- |
-| `npm test`              | Runs Vitest once across every workspace                                                         |
-| `npm run test:watch`    | Reruns tests as files change                                                                    |
-| `npm run test:coverage` | Reports coverage in the terminal and as HTML in `coverage/`                                     |
-| `npm run test:shared`   | Runs one workspace; the others have a script of their own, such as `test:server` and `test:web` |
+| Command                 | What it does                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm test`              | Runs Vitest once across every workspace                                                             |
+| `npm run test:watch`    | Reruns tests as files change                                                                        |
+| `npm run test:coverage` | Reports coverage in the terminal and as HTML in `coverage/`                                         |
+| `npm run test:shared`   | Runs one workspace; `test:ui`, `test:server`, `test:web`, and `test:desktop` do the same for theirs |
 
 ```sh
 npm test -- b7-stack-shared/src/notes.test.ts   # one file
@@ -165,8 +153,6 @@ curl -X POST http://localhost:4000/api/v1/notes -H 'content-type: application/js
 
 The notes page is a worked example of the whole path, from the database to the components.
 
-<!-- desktop:start -->
-
 | Layer                                      | Where                                                                       |
 | ------------------------------------------ | --------------------------------------------------------------------------- |
 | Table and migrations                       | `b7-stack-server/src/schema.ts` and `b7-stack-server/drizzle`               |
@@ -194,22 +180,6 @@ The notes page is a worked example of the whole path, from the database to the c
 - **Tests beside the components.** They run in jsdom with Testing Library; `npm run test:ui` runs them alone.
 
 A component belongs in `b7-stack-ui` when more than one app shows it, or could. Create it in `src`, export it from `src/index.ts`, and import it from `@b7-stack/ui`. Pages and the components that load data stay in the app they belong to.
-
-<!-- desktop:end -->
-<!-- web-only:start
-
-| Layer                | Where                                                                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| Table and migrations | `b7-stack-server/src/schema.ts` and `b7-stack-server/drizzle`                                   |
-| Routes               | `b7-stack-server/src/notes.ts`, mounted in `src/index.ts`                                       |
-| Error responses      | `b7-stack-server/src/errors.ts`                                                                 |
-| Server environment   | `b7-stack-server/src/serverEnv.ts`, parsed with Zod when the API starts                         |
-| Schemas and types    | `b7-stack-shared/src/notes.ts` and `src/health.ts`                                              |
-| API calls            | `b7-stack-web/app/_lib/notesApi.ts` and `app/_lib/apiHealth.ts`, which only the server runs     |
-| Server actions       | `b7-stack-web/app/_actions/notes.ts`, which check the input, call the API, and refresh the page |
-| Page and components  | `b7-stack-web/app/page.tsx` and `app/_components`                                               |
-
-web-only:end -->
 
 ## Search engines and link previews
 
@@ -245,8 +215,6 @@ SITE_URL=https://example.com npm run build
   ```
 
 - **`.npmrc` sets `engine-strict`**, so `npm install` stops on a Node.js older than 26.
-
-<!-- desktop:start -->
 
 ## Debugging
 
@@ -305,7 +273,7 @@ The bridge is for what only the main process can do, such as the app version it 
 ### Development
 
 - **Forge and Vite.** Electron Forge runs development, packaging, and distribution, and its Vite plugin bundles from `vite.main.config.ts`, `vite.preload.config.ts`, and `vite.renderer.config.ts`. Forge emits the first two as CommonJS, because a sandboxed preload script cannot load ES modules.
-- **Reloading.** The window hot-reloads, including after an edit to `b7-stack-shared` or `b7-stack-ui`, and a change to the preload script reloads it. A change to the main process is rebuilt at once but takes effect when the app restarts: press `r` in the terminal that runs `npm run dev:desktop`, or type `rs` and Enter where that terminal is not interactive. Forge's `hotRestart` option is meant to do this by itself but does not restart the app as of Forge 8.0.1; turn it on in `forge.config.ts` once it does.
+- **Reloading.** The window hot-reloads, including after an edit to `b7-stack-shared` or `b7-stack-ui`, and a change to the preload script reloads it. A change to the main process is rebuilt at once but takes effect when the app restarts: press `r` in the terminal that runs `npm run dev:desktop`, or type `rs` and Enter where that terminal is not interactive. Forge's `hotRestart` option is meant to do this by itself but has no effect, so `forge.config.ts` leaves it out.
 - **Port 5173.** The dev server is fixed to it, because that address is on the API's list.
 - **Imports** inside the app start from `src` with `@/`, as they start from the app folder in the web app. Stack traces from the main process point at the TypeScript source.
 - **One copy runs.** A second launch brings the first one's window forward. The app started by `npm run dev:desktop` keeps its own data folder, with `(development)` after the name, so it runs beside an installed copy.
@@ -324,5 +292,3 @@ The bridge is for what only the main process can do, such as the app version it 
 - **Permissions** are refused, both when the page asks for one and when Chromium only checks it, except writing to the clipboard and going fullscreen. Add to `grantedPermissions` in `src/main/index.ts` as the app needs more.
 - **Zod without `eval`.** `src/renderer/zod.ts` runs first and switches Zod to interpreting its schemas, because the compiled parsers it prefers need `eval`, which the policy forbids. The main process has no such policy and keeps the compiled parsers.
 - **Fuses.** The fuses in `forge.config.ts` are flipped when the app is packaged. They stop the binary from running as plain Node.js or taking debugger and `NODE_OPTIONS` flags, and make it load code only from `app.asar`. On macOS and Windows it also verifies that archive before loading it; Electron has no such check on Linux.
-
-<!-- desktop:end -->

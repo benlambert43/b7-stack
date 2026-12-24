@@ -12,12 +12,7 @@ const app = express();
 app.disable("x-powered-by");
 app.use(
   cors({
-    origin: [
-      serverEnv.BASE_FRONTEND_URL,
-      // desktop:start
-      ...serverEnv.EXTRA_ALLOWED_ORIGINS,
-      // desktop:end
-    ],
+    origin: [serverEnv.BASE_FRONTEND_URL, ...serverEnv.EXTRA_ALLOWED_ORIGINS],
   }),
 );
 app.use(express.json());

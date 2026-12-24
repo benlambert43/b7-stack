@@ -74,7 +74,6 @@ jobs:
         env:
           SITE_URL: http://localhost:3000
 
-  # desktop:start
   desktop:
     name: Desktop
     runs-on: ubuntu-latest
@@ -89,4 +88,3 @@ jobs:
       - run: npm run build:desktop
         env:
           VITE_API_BASE_URL: http://localhost:4000
-  # desktop:end
