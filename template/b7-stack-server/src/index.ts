@@ -27,14 +27,14 @@ app.use("/api/v1/notes", notesRouter);
 app.use(notFound);
 app.use(handleError);
 
-app.listen(serverEnv.API_PORT, (error?: Error) => {
+app.listen(serverEnv.API_PORT, serverEnv.API_HOST, (error?: Error) => {
   if (error) {
     console.error(error);
     process.exitCode = 1;
     return;
   }
   console.log(
-    `b7-stack-server listening on port ${String(serverEnv.API_PORT)}`,
+    `b7-stack-server listening on ${serverEnv.API_HOST}:${String(serverEnv.API_PORT)}`,
   );
   void checkDatabase().then((database) => {
     if (database === "ok") {

@@ -160,7 +160,6 @@ The CLI copies `template/` file for file and replaces three strings everywhere, 
 - `.env` files, `node_modules`, and build output inside `template/` are never copied. The `files` list in the root `package.json` leaves the same paths out of the package, so `npm pack` works in a checkout where the template has been installed or built.
 - The dependencies in each `package.json` are sorted again once the names are in, because `@sunnyradish/shared` does not sort where `@b7-stack/shared` did, and npm would otherwise reorder them on its next install.
 - The generated project is formatted afterwards because the slug's length moves table columns and line breaks around.
-- Skip `npm run clean` inside `template/`. Run from there, its `git clean` exclusions do not cover the `.env` files of the workspaces.
 
 ### Tooling notes
 

@@ -25,7 +25,11 @@ count() {
 }
 
 git_clean() {
-  git clean -xdff "$@" -e '/.env*' -e '/*/.env*'
+  set -- "$@" -e '!*.tsbuildinfo' -e '!next-env.d.ts'
+  for folder in node_modules .next .vite out coverage .husky/_; do
+    set -- "$@" -e "!**/$folder/" -e "!**/$folder/**"
+  done
+  git clean -dff "$@"
 }
 
 compose_down() {

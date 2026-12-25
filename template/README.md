@@ -33,11 +33,13 @@ for file in .env.template */.env.template; do cp "$file" "${file%.template}"; do
 | File                    | Variables                                                                                                                                             |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.env`                  | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_PORT`, the port PostgreSQL listens on from your machine. Docker Compose reads them |
-| `b7-stack-server/.env`  | The same four, which must match the root file, and `POSTGRES_HOST`, `API_PORT`, and `BASE_FRONTEND_URL`, the web app's address                        |
+| `b7-stack-server/.env`  | The same four, which must match the root file, and `POSTGRES_HOST`, `API_HOST`, `API_PORT`, and `BASE_FRONTEND_URL`, the web app's address            |
 | `b7-stack-web/.env`     | `API_BASE_URL`, where the web app finds the API, and `SITE_URL`, the web app's public address                                                         |
 | `b7-stack-desktop/.env` | `VITE_API_BASE_URL`, where the desktop app finds the API                                                                                              |
 
 Git ignores every `.env*` file except the templates.
+
+PostgreSQL and the API answer only on your machine. Set `API_HOST` to `0.0.0.0` to open the API, which has no sign-in, to other machines.
 
 ## Commands
 
@@ -75,6 +77,8 @@ Scripts such as `dev`, `build`, and `db:generate` hand over to a workspace's scr
 | `npm run db:studio`   | Opens Drizzle Studio to browse the database                                                                       |
 
 To change the schema, edit `schema.ts`, then run `db:generate` and `db:migrate`.
+
+Checkouts in differently named folders each get their own database. To run two at once, change `POSTGRES_PORT` in `.env` and `b7-stack-server/.env` in one of them.
 
 ```sh
 npm run db:generate --workspace b7-stack-server -- --name add_tags              # names the migration file
@@ -123,7 +127,7 @@ npm run test:watch -- --project b7-stack-web    # watches one workspace
 | Command                 | What it does                                                                                                                                                                              |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run clean:dry-run` | Lists what `clean` would remove and deletes nothing                                                                                                                                       |
-| `npm run clean`         | Removes dependencies, ignored files such as build output, and the dev database with its data. `.env` files are kept. Refuses while untracked files exist, because Git has no copy of them |
+| `npm run clean`         | Removes dependencies, build output, and the dev database with its data. Keeps other ignored files, including `.env`. Refuses while untracked files exist, because Git has no copy of them |
 | `npm run clean:force`   | Does the same and deletes the untracked files too                                                                                                                                         |
 | `npm run reset`         | Rebuilds the development environment: `clean`, `npm install`, then `db:start`                                                                                                             |
 
@@ -203,7 +207,7 @@ SITE_URL=https://example.com npm run build
 ## Tooling notes
 
 - **Two TypeScript versions, on purpose.** The workspaces type-check with TypeScript 7, the native compiler, which `next build` also uses. The root keeps TypeScript 6 because typescript-eslint's type-aware rules still need the JavaScript compiler API. VS Code uses that copy too (`js/ts.tsdk.path` in `.vscode/settings.json`), because the TypeScript 7 package ships no language server. Dependabot leaves TypeScript's major and minor versions alone for the same reason; bump them by hand.
-- **One config for the repository.** ESLint, Prettier, and lint-staged are configured at the root and cover every workspace, so run them from the root. Vitest's root config lists the workspace projects, each of which keeps its own `vitest.config.ts`. Every config file is TypeScript: Node.js 26 loads them directly, and ESLint reads `eslint.config.ts` through `jiti`.
+- **One config for the repository.** ESLint, Prettier, and lint-staged are configured at the root and cover every workspace, so run them from the root. Vitest's root config lists the workspace projects, each of which keeps its own `vitest.config.ts`. jsdom belongs at the root, beside Vitest, which loads it. Every config file is TypeScript: Node.js 26 loads them directly, and ESLint reads `eslint.config.ts` through `jiti`.
 - **The editor agrees with preflight.** A passing `npm run preflight` should leave nothing underlined in VS Code. ESLint fails on deprecated APIs and lints Tailwind classes with `eslint-plugin-better-tailwindcss`, which makes the same checks as the Tailwind CSS IntelliSense extension, so `.vscode/settings.json` turns those three IntelliSense lints off. Prettier wraps long class lists, so the plugin's line-wrapping rule is the one rule switched off.
 - **ShellCheck reads `.shellcheckrc`**, so a script checked on its own in the editor follows `scripts/lib.sh` just as `lint:shell` does.
 - **`overrides` in `package.json`.** One entry points every `eslint` peer dependency at the root ESLint 10, because some plugins bundled with `eslint-config-next` still declare ESLint 9. Dependabot leaves major versions of ESLint and `@eslint/js` alone, so bump them by hand. The other lets `@esbuild-kit/core-utils`, a deprecated package that `drizzle-kit` lists but never loads, share the esbuild already installed instead of adding an old release with a known advisory.
