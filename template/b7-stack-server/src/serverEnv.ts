@@ -29,7 +29,7 @@ const serverEnvSchema = z.object({
   POSTGRES_USER: z.string().min(1),
   POSTGRES_PASSWORD: z.string().min(1),
   POSTGRES_DB: z.string().min(1),
-  POSTGRES_HOST: z.string().min(1).default("localhost"),
+  POSTGRES_HOST: z.string().min(1).default("127.0.0.1"),
   POSTGRES_PORT: z.coerce.number().int().positive().default(5432),
 });
 
